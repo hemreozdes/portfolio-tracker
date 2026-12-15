@@ -2,34 +2,34 @@ spring:
   application:
     name: portfolio-tracker
   config:
-    # Yerelde proje kökündeki .env dosyasını AÇIKÇA oku (KEY=VALUE biçimi properties olarak okunur).
-    # "optional:" → dosya yoksa (CI, Docker container) hata vermez; değerler gerçek ortam değişkenlerinden gelir.
+    # Locally, read the .env file in the project root EXPLICITLY (KEY=VALUE is parsed as properties).
+    # "optional:" → no error if the file is missing (CI, Docker container); values then come from real env vars.
     import: optional:file:.env[.properties]
   datasource:
-    # Varsayılan değer YOK: değişken eksikse uygulama açılışta durur, yanlış veritabanına sessizce bağlanmaz.
-    # Testlerde bu değerleri Testcontainers (@ServiceConnection) kendi container'ının bilgisiyle geçersiz kılar.
+    # NO default values: if a variable is missing the app stops at startup instead of silently
+    # connecting to the wrong database. In tests Testcontainers (@ServiceConnection) overrides these.
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
   jpa:
-    open-in-view: false        # bağlantı istek boyunca tutulmaz; gizli lazy-loading sorguları engellenir
+    open-in-view: false        # connection is not held for the whole request; prevents hidden lazy-loading queries
     hibernate:
-      ddl-auto: validate       # şemayı yalnızca Flyway değiştirir; Hibernate yalnızca entity uyumunu kontrol eder
+      ddl-auto: validate       # only Flyway changes the schema; Hibernate just checks entities match it
     properties:
       hibernate:
         jdbc:
-          time_zone: UTC       # §3: zaman UTC saklanır; JVM İstanbul saatinde çalışsa bile
+          time_zone: UTC       # §3: timestamps stored in UTC even if the JVM runs in another zone
   session:
-    timeout: 2h                  # 2 saat işlemsizlikte oturum sona erer
+    timeout: 2h                  # session expires after 2 hours of inactivity
     jdbc:
-      initialize-schema: never   # şemayı Spring Session değil Flyway (V1, Adım 4) oluşturur
+      initialize-schema: never   # Flyway (V1, step 4) creates the session tables, not Spring Session
 
 management:
   endpoints:
     web:
       exposure:
-        include: health        # dışarıya yalnızca sağlık ucu açılır (bilinçli olarak açıkça yazıldı)
+        include: health        # only the health endpoint is exposed (written explicitly on purpose)
   endpoint:
     health:
-      show-details: never      # iç ayrıntılar (DB türü, disk) asla gösterilmez
-      show-components: never   # yanıt yalnızca {"status":"UP"}
+      show-details: never      # internal details (DB type, disk) are never shown
+      show-components: never   # response is just {"status":"UP"}
