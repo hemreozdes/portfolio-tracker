@@ -17,7 +17,7 @@ class CommonErrorCodeTest {
         for (CommonErrorCode errorCode : CommonErrorCode.values()) {
             assertThat(errorCode.code())
                     .isEqualTo(errorCode.name())
-                    // ASCII only: the Turkish locale's I/ı case mapping can never corrupt a code
+                    // ASCII only: the Turkish locale's dotted/dotless i case mapping can never corrupt a code
                     .matches("[A-Z][A-Z0-9_]*");
         }
     }
