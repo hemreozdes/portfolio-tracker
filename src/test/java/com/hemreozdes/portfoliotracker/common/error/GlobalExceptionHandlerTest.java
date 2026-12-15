@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -36,7 +37,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Security filters are off (addFilters = false): until step 5 adds our SecurityConfig, every request
  * would get 401 and the tests would fail for the wrong reason. Behaviour together with security is tested in step 5.
  */
-@WebMvcTest(controllers = GlobalExceptionHandlerTest.ErrorTestController.class)
+@WebMvcTest(controllers = GlobalExceptionHandlerTest.ErrorTestController.class,
+        // Slice tests ignore the main class's exclude: without this, Boot creates the default user
+        // and logs a generated password during this test (H-02)
+        excludeAutoConfiguration = UserDetailsServiceAutoConfiguration.class)
 @Import(GlobalExceptionHandlerTest.ErrorTestController.class) // nested classes are excluded from scanning; load explicitly
 @AutoConfigureMockMvc(addFilters = false)
 @ExtendWith(OutputCaptureExtension.class)
